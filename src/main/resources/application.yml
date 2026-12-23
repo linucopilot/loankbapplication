@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: loankbapplication
+  datasource:
+    # Defined in Tomcat context.xml (see src/main/webapp/META-INF/context.xml)
+    jndi-name: java:comp/env/jdbc/LoanKbDS
+  jackson:
+    time-zone: Asia/Phnom_Penh
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: kh.com.loankb.app
+  configuration:
+    map-underscore-to-camel-case: true
+    jdbc-type-for-null: NULL      # avoids ORA-17004 when binding null parameters
+    default-fetch-size: 100
+
+logging:
+  level:
+    root: INFO
+    kh.com.loankb.app: INFO

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Per-app JNDI resource. Alternatively move this into $CATALINA_BASE/conf/context.xml
+     (or conf/Catalina/localhost/loankb.xml) so credentials stay out of the WAR. -->
+<Context>
+  <Resource name="jdbc/LoanKbDS"
+            auth="Container"
+            type="javax.sql.DataSource"
+            factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
+            driverClassName="oracle.jdbc.OracleDriver"
+            url="jdbc:oracle:thin:@//localhost:1521/LNED"
+            username="LNE_MGR"
+            password="change-me"
+            initialSize="2"
+            maxActive="20"
+            maxIdle="5"
+            maxWait="10000"
+            validationQuery="SELECT 1 FROM DUAL"
+            testOnBorrow="true"/>
+</Context>
