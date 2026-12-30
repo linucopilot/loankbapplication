@@ -1,9 +1,15 @@
 spring:
   application:
     name: loankbapplication
+  profiles:
+    active: ${spring.profiles.active:local}
   datasource:
-    # Defined in Tomcat context.xml (see src/main/webapp/META-INF/context.xml)
-    jndi-name: java:comp/env/jdbc/LoanKbDS
+    jdbc:
+      schema: LNE_MGR
+    jndi:
+      loan: jdbc/dsLOAN_LNE_APP
+      fcub: jdbc/dsFCUB_LNE_APP
+
   jackson:
     time-zone: Asia/Phnom_Penh
 
@@ -16,6 +22,7 @@ mybatis:
     default-fetch-size: 100
 
 logging:
+  config: classpath:logback-common.xml
   level:
     root: INFO
     kh.com.loankb.app: INFO

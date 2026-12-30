@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Log path & property bindings -->
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="loankbapplication" />
+    <springProperty scope="context" name="HOSTNAME" source="HOSTNAME" defaultValue="localhost" />
+    <springProperty scope="context" name="APP_LOG_LEVEL" source="logging.level.kh.com.loankb.app" defaultValue="INFO" />
+    <springProperty scope="context" name="SPRING_LOG_LEVEL" source="logging.level.org.springframework" defaultValue="INFO" />
+    <springProperty scope="context" name="ROOT_LOG_LEVEL" source="logging.level.root" defaultValue="INFO" />
+    <springProperty scope="context" name="MAX_HISTORY" source="logging.file.max-history" defaultValue="30" />
+
+    <property name="LOG_DIR" value="/logs01/applogs/${APP_NAME}" />
+
+    <!-- Spring Boot Logback defaults -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+
+    <property name="CONSOLE_LOG_PATTERN" value="%d{dd-MM-yyyy HH:mm:ss.SSS} %5p ${PID:- } - [%X{uuid:-startup}] [%t] %-40.40logger{39} : %m%n%wEx" />
+    <property name="FILE_LOG_PATTERN" value="%d{dd-MM-yyyy HH:mm:ss.SSS} %5p ${PID:- } - [%X{uuid:-startup}] [%t] %-40.40logger{39} : %m%n%wEx" />
+
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
+
+    <logger name="kh.com.loankb.app" level="${APP_LOG_LEVEL}" />
+    <logger name="org.springframework" level="${SPRING_LOG_LEVEL}" />
+    <logger name="java.sql" level="ERROR" />
+
+    <springProfile name="local">
+        <root level="${ROOT_LOG_LEVEL}">
+            <appender-ref ref="CONSOLE" />
+        </root>
+    </springProfile>
+
+    <springProfile name="!local">
+        <!-- Rolling File Appender -->
+        <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <encoder>
+                <charset>UTF-8</charset>
+                <pattern>${FILE_LOG_PATTERN}</pattern>
+            </encoder>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <cleanHistoryOnStart>true</cleanHistoryOnStart>
+                <fileNamePattern>${LOG_DIR}/%d{ddMMyyyy}/${HOSTNAME}_%i.log</fileNamePattern>
+                <maxFileSize>50MB</maxFileSize>
+                <maxHistory>${MAX_HISTORY}</maxHistory>
+                <totalSizeCap>10GB</totalSizeCap>
+            </rollingPolicy>
+        </appender>
+
+        <!-- Rolling File Appender (ERROR only) -->
+        <appender name="ROLLING_FILE_ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <filter class="ch.qos.logback.classic.filter.LevelFilter">
+                <level>ERROR</level>
+                <onMatch>ACCEPT</onMatch>
+                <onMismatch>DENY</onMismatch>
+            </filter>
+            <encoder>
+                <charset>UTF-8</charset>
+                <pattern>${FILE_LOG_PATTERN}</pattern>
+            </encoder>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <cleanHistoryOnStart>true</cleanHistoryOnStart>
+                <fileNamePattern>${LOG_DIR}/%d{ddMMyyyy}/${HOSTNAME}_err_%i.log</fileNamePattern>
+                <maxFileSize>10MB</maxFileSize>
+                <maxHistory>${MAX_HISTORY}</maxHistory>
+                <totalSizeCap>5GB</totalSizeCap>
+            </rollingPolicy>
+        </appender>
+
+        <root level="${ROOT_LOG_LEVEL}">
+            <appender-ref ref="CONSOLE" />
+            <appender-ref ref="ROLLING_FILE" />
+            <appender-ref ref="ROLLING_FILE_ERROR" />
+        </root>
+    </springProfile>
+</configuration>
